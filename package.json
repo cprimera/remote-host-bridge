@@ -1,0 +1,93 @@
+{
+  "name": "remote-host-bridge",
+  "displayName": "remote-host-bridge",
+  "description": "",
+  "publisher": "cprimera",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/cprimera/remote-host-bridge.git"
+  },
+  "engines": {
+    "vscode": "^1.110.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "enabledApiProposals": [
+    "resolvers",
+    "tunnelFactory",
+    "tunnels"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Remote Host Bridge Extension",
+      "type": "object",
+      "properties": {
+        "remoteHostBridge.socketMappings": {
+          "type": "object",
+          "description": "Mappings of socket names to local paths.",
+          "default": {},
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-zA-Z][a-zA-Z0-9-_]+$": {
+              "type": "object",
+              "properties": {
+                "localPath": {
+                  "type": "string",
+                  "description": "Local path to bind to the socket."
+                },
+                "remotePath": {
+                  "type": "string",
+                  "description": "Remote path to bind the socket to inside the container."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "clean": "rm -rf dist out",
+    "compile": "npm-run-all check-types lint esbuild",
+    "compile:remoteServer": "esbuild src/remoteServer.ts --bundle --platform=node --format=cjs --sourcemap --outfile=dist/remoteServer.js",
+    "watch:remoteServer": "esbuild src/remoteServer.ts --bundle --platform=node --format=cjs --sourcemap --outfile=dist/remoteServer.js --watch",
+    "esbuild": "node esbuild.js",
+    "esbuild:production": "node esbuild.js --production",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm-run-all check-types lint esbuild:production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm-run-all compile-tests compile lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.110.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.7.1",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.39.3",
+    "npm-run-all": "^4.1.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1"
+  },
+  "dependencies": {
+    "multiplex": "^6.7.0"
+  }
+}
